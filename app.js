@@ -104,14 +104,76 @@
     });
   });
 
+  // ---------------------------------------------------------------- Vågorna (samma matte som appens ColorWave.cs)
+  const wave = (() => {
+    const W = 600, H = 140, el = $('wave'), ctx = el.getContext('2d');
+    const palette = [[.898, .282, .302], [.969, .42, .082], [1, .773, .239], [.275, .655, .345], [0, .635, .78], [0, .565, 1], [.557, .306, .776], [.769, .604, .424]];
+    el.width = W; el.height = H;
+    const image = ctx.createImageData(W, H), column = new Float32Array(H * 3);
+    let value = 0, shown = 0, energy = 1, phase = 0, last = 0, seen = false;
+
+    function paint() {
+      const d = image.data; d.fill(0);
+      for (let x = 0; x < W; x++) {
+        column.fill(0);
+        const u = x / (W - 1), sat = u * 3, past = Math.min(1, Math.max(0, (sat * 100 - shown) / 14)), lit = 1 - .86 * past;
+        const height = H * (.035 + .3 * Math.pow(u, .85)) * (1 + energy * .45) * (1 - .35 * past);
+        for (let k = 0; k < 8; k++) {
+          const p = palette[k], l = p[0] * .2126 + p[1] * .7152 + p[2] * .0722, a = k * .82;
+          const center = H * .53 + height * (.62 * Math.sin(u * (5.2 + k * .33) - phase * (.55 + k * .035) + a) + .38 * Math.sin(u * (9.5 - k * .4) + phase * (.38 + k * .05) + a * 2.1));
+          const twist = .5 + .5 * Math.sin(u * 6.5 + phase * .5 + k * 1.7), soft = 2.2 + u * (7 + 15 * twist) * (1 + energy * .3);
+          const strength = lit * (.55 + .4 * twist), side = k & 1 ? 1 : -1, end = Math.min(H, center + soft * 4.2 + 3);
+          for (let y = Math.max(0, Math.floor(center - soft * 4.2 - 3)); y < end; y++) {
+            const e = (y - center) * side, g = strength * (e < 0 ? Math.exp(-e * e / 1.6) : Math.exp(-e / soft));
+            if (g < .004) continue;
+            for (let i = 0; i < 3; i++) {
+              const color = Math.min(1, Math.max(0, l + sat * (p[i] - l)));
+              column[y * 3 + i] = 1 - (1 - column[y * 3 + i]) * (1 - color * g);
+            }
+          }
+        }
+        for (let y = 0; y < H; y++) {
+          const r = column[y * 3], g = column[y * 3 + 1], b = column[y * 3 + 2], m = Math.max(r, g, b);
+          if (m < .004) continue;
+          const o = (y * W + x) * 4;
+          d[o] = 255 * r / m; d[o + 1] = 255 * g / m; d[o + 2] = 255 * b / m; d[o + 3] = 255 * m * Math.min(1, y / 14, (H - 1 - y) / 14);
+        }
+      }
+      ctx.putImageData(image, 0, 0);
+    }
+
+    function tick(now) {
+      if (!seen) return;
+      requestAnimationFrame(tick);
+      const dt = Math.min(.05, (now - last) / 1000);
+      if (dt < .015) return; // skärmar med 240 Hz ska inte ge fyra gånger så mycket arbete
+      last = now;
+      energy *= Math.exp(-dt * 1.6); shown += (value - shown) * (1 - Math.exp(-dt * 14)); phase += dt * (.9 + energy * 3.2);
+      paint();
+    }
+
+    // Ritas bara när vågorna syns. Med "minska rörelser" står de still och följer bara reglaget.
+    if (!reduceMotion) new IntersectionObserver(([entry]) => {
+      const start = entry.isIntersecting && !seen;
+      seen = entry.isIntersecting;
+      if (start) { last = performance.now(); requestAnimationFrame(tick); }
+    }).observe(el);
+
+    return { set(v) {
+      energy = Math.min(1, energy + Math.abs(v - value) / 160); value = v;
+      if (reduceMotion) { shown = v; energy = 0; paint(); }
+    } };
+  })();
+
   // ---------------------------------------------------------------- Styrka
   function setStrength(percent) {
     saturation = percent / 100;
-    output.firstChild.nodeValue = String(percent);
+    output.textContent = `${percent} %`;
+    slider.setAttribute('aria-valuetext', `${percent} %`);
     tagValue.textContent = `${percent} %`;
-    slider.style.setProperty('--pos', `${(percent / 300) * 100}%`);
-    // Ljuset på sidan följer styrkan, som siffran i appen som lyser mer ju högre mättnad.
-    document.documentElement.style.setProperty('--heat', Math.max(0, Math.min(1, (percent - 100) / 200)).toFixed(3));
+    // Vågen och strecket är 10 px smalare än kortet på varje sida, som i appen.
+    slider.parentElement.style.setProperty('--x', `calc(10px + (100% - 20px) * ${percent / 300})`);
+    wave.set(percent);
     if (!gl) video.style.filter = `saturate(${saturation})`;
     draw();
   }
@@ -176,22 +238,4 @@
   // ---------------------------------------------------------------- Sidan
   const nav = $('nav');
   addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
-
-  const reveal = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } });
-  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.reveal').forEach((el) => reveal.observe(el));
-
-  // Ljuset i funktionskorten följer musen.
-  document.querySelectorAll('.feature').forEach((card) => {
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--my', `${e.clientY - r.top}px`);
-    });
-  });
-
-  $('downloadButton').addEventListener('click', (e) => {
-    if ($('downloadButton').getAttribute('aria-disabled') === 'true') e.preventDefault();
-  });
 })();

@@ -5,15 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ChromaBoost – See the game the way it should look</title>
 <meta name="description" content="ChromaBoost is a free Windows app for gamers: up to 300 % color saturation, game profiles, a custom crosshair, Dark Boost, zoom and sound – without touching the game.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b0b0b">
 <meta property="og:title" content="ChromaBoost">
 <meta property="og:description" content="Stronger, clearer colors in every game – without touching the game.">
 <meta property="og:image" content="https://chromaboost.github.io/media/clip2.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M1,17 L7,1 M7,17 L13,1 M13,17 L19,1' stroke='%2353c8ff' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M1,17 L7,1 M7,17 L13,1 M13,17 L19,1' stroke='%23ededed' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preload" href="media/unbounded.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="styles.css?v=4">
 <link rel="preload" as="image" href="media/clip2.jpg">
 </head>
 <body>
@@ -42,7 +40,7 @@
         <h1 id="hero-title">
           <span class="line"><span style="--i:0">See the game</span></span>
           <span class="line"><span style="--i:1">the way it</span></span>
-          <span class="line"><span style="--i:2" class="glow">should look.</span></span>
+          <span class="line"><span style="--i:2">should look.</span></span>
         </h1>
         <div>
           <p class="lead">ChromaBoost turns up the color on your whole screen – up to 300 % – so enemies, loot and footsteps in the grass stand out. The game itself is never touched.</p>
@@ -71,21 +69,25 @@
           <span class="hint">Drag to compare</span>
         </div>
 
-        <div class="controls">
-          <div class="clips" role="group" aria-label="Choose a clip" id="clips">
+        <div class="strength">
+          <div class="strength-top">
+            <div>
+              <label for="strength">Saturation</label>
+              <output id="strengthValue" for="strength">220 %</output>
+            </div>
+            <div class="clips" role="group" aria-label="Choose a clip" id="clips">
             <button class="clip" data-clip="clip2" aria-pressed="true" style="background-image:url(media/clip2-thumb.jpg)"><span>Rust · Fields</span></button>
             <button class="clip" data-clip="clip1" aria-pressed="false" style="background-image:url(media/clip1-thumb.jpg)"><span>Rust · Snow</span></button>
             <button class="clip" data-clip="clip4" aria-pressed="false" style="background-image:url(media/clip4-thumb.jpg)"><span>CS2 · Town</span></button>
             <button class="clip" data-clip="clip3" aria-pressed="false" style="background-image:url(media/clip3-thumb.jpg)"><span>CS2 · Yard</span></button>
-          </div>
-          <div class="strength">
-            <label for="strength">Saturation</label>
-            <output id="strengthValue" for="strength">220<small>%</small></output>
-            <div>
-              <input class="range" id="strength" type="range" min="0" max="300" step="5" value="220" aria-describedby="strengthMarks">
-              <div class="marks" id="strengthMarks"><span>0 %</span><span>100 % · original</span><span>200 %</span><span>300 %</span></div>
             </div>
           </div>
+          <div class="wave">
+            <canvas id="wave" aria-hidden="true"></canvas>
+            <input id="strength" type="range" min="0" max="300" step="5" value="220">
+            <div class="mark"></div>
+          </div>
+          <div class="marks" aria-hidden="true"><span style="left:0">0</span><span style="left:33.333%">100 = original</span><span style="left:66.667%">200</span><span style="left:100%">300</span></div>
         </div>
       </div>
     </div>
@@ -93,78 +95,91 @@
 
   <section id="features" aria-labelledby="features-title">
     <div class="wrap">
-      <div class="section-head reveal">
+      <div class="section-head">
         <h2 id="features-title">Everything a gamer's screen needs.</h2>
         <p>One small app in your tray. Set it once, and it switches by itself when your game has focus.</p>
       </div>
 
       <div class="features">
-        <article class="feature wide reveal">
+        <article class="feature wide">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3,4.5 H17 A1,1 0 0 1 18,5.5 V13 A1,1 0 0 1 17,14 H3 A1,1 0 0 1 2,13 V5.5 A1,1 0 0 1 3,4.5 Z M7.5,17 H12.5 M10,14 V17"/></svg>
           <h3>Color like you mean it</h3>
-          <p>Saturation from 0 to 300 %, contrast, brightness, color temperature and gamma. Compare with the original at a click, and reset everything instantly with a shortcut.</p>
-          <div class="chips"><span>Up to 300 %</span><span>NVIDIA vibrance per screen</span><span>Ctrl+Alt+R reset</span></div>
+          <p>Saturation from 0 to 300 %, contrast, brightness, color temperature and gamma, plus NVIDIA vibrance per screen. Compare with the original at a click.</p>
         </article>
-        <article class="feature wide reveal" style="--delay:.08s">
+        <article class="feature wide">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6,6.5 H14 A4,4 0 0 1 18,10.5 V11 A3.2,3.2 0 0 1 12.4,13.4 L11.4,12.5 H8.6 L7.6,13.4 A3.2,3.2 0 0 1 2,11 V10.5 A4,4 0 0 1 6,6.5 Z M6,8.6 V11.4 M4.6,10 H7.4 M13,9.2 L13.01,9.2 M14.8,10.8 L14.81,10.8"/></svg>
           <h3>A profile for every game</h3>
-          <p>Rust gets its night preset, CS2 its competitive look – automatically, the moment the game has focus. Alt-tab out and your normal colors come back.</p>
-          <div class="chips"><span>Automatic switching</span><span>Share presets with a code</span></div>
+          <p>Rust gets its night preset, CS2 its competitive look – automatically, the moment the game has focus. Alt-tab out and your normal colors come back. Share a preset with a friend as a code.</p>
         </article>
-        <article class="feature reveal">
+        <article class="feature">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10,3.5 A6.5,6.5 0 1 1 9.99,3.5 Z M10,1 V6 M10,14 V19 M1,10 H6 M14,10 H19"/></svg>
           <h3>Your crosshair, anywhere</h3>
           <p>Build one or import it from CS2, VALORANT or Crosshair X. Pixel-exact, click-through, Ctrl+Alt+X to toggle.</p>
         </article>
-        <article class="feature reveal" style="--delay:.06s">
+        <article class="feature">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5,12.6 A7,7 0 1 1 7.4,3.5 A5.6,5.6 0 0 0 16.5,12.6 Z"/></svg>
           <h3>Dark Boost &amp; zoom</h3>
           <p>Hold a key to lift dark corners, or to zoom in smoothly on the middle of the screen.</p>
         </article>
-        <article class="feature reveal" style="--delay:.12s">
+        <article class="feature">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3,7.8 H6 L10.5,4.2 V15.8 L6,12.2 H3 Z M13.4,7.4 C14.7,8.8 14.7,11.2 13.4,12.6 M15.7,5.1 C18.1,7.6 18.1,12.4 15.7,14.9"/></svg>
           <h3>Hear the footsteps</h3>
           <p>Volume per app – lower Discord, raise the game – and an equalizer with a footsteps preset for any headset.</p>
         </article>
-        <article class="feature wide reveal">
+        <article class="feature wide">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.8,1.8 H13.2 A1.8,1.8 0 0 1 15,3.6 V16.4 A1.8,1.8 0 0 1 13.2,18.2 H6.8 A1.8,1.8 0 0 1 5,16.4 V3.6 A1.8,1.8 0 0 1 6.8,1.8 Z M8.6,15.4 H11.4"/></svg>
           <h3>Control it from your phone</h3>
           <p>Scan a QR code and change colors from your phone while you play. It only works inside your own home network, and only while you allow it.</p>
         </article>
-        <article class="feature wide reveal" style="--delay:.08s">
+        <article class="feature wide">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10,2.5 C5.6,2.5 2.5,5.9 2.5,10 C2.5,14.1 5.6,17.5 9.6,17.5 C11,17.5 11.6,16.6 11.1,15.5 C10.6,14.3 11.3,13.2 12.7,13.2 H14.4 C16.3,13.2 17.5,11.8 17.5,9.8 C17.5,5.8 14.2,2.5 10,2.5 Z M6.3,9.3 L6.31,9.3 M8.6,6.2 L8.61,6.2 M12.4,6.4 L12.41,6.4 M14.6,9.2 L14.61,9.2"/></svg>
           <h3>Make it yours</h3>
           <p>Pick the app's color and background – even an animated GIF behind the whole app. English and Swedish built in.</p>
-          <div class="chips"><span>7 themes</span><span>Custom color</span><span>Animated backgrounds</span></div>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="trust" id="safe" aria-labelledby="safe-title">
+  <section class="beyond" id="apps" aria-labelledby="apps-title">
     <div class="wrap">
-      <div class="section-head reveal">
+      <div class="section-head">
+        <h2 id="apps-title">Steam, Discord and Windows too.</h2>
+        <p>New in 0.8. Give the rest of your PC the same treatment, from the same app.</p>
+      </div>
+      <img class="shot" src="media/app.webp" width="2400" height="1480" loading="lazy" alt="The ChromaBoost app: a dark window with the saturation slider at 180 % and tabs for Steam, Discord and Windows GUI on the left.">
+      <div class="three">
+        <div><h3>Steam</h3><p>Pick your own colors and background, or use themes and plugins made for Millennium.</p></div>
+        <div><h3>Discord</h3><p>Your own look, plus Vencord's plugins and themes made for BetterDiscord. Discord's rules don't allow modified apps, so that one is your call.</p></div>
+        <div><h3>Windows</h3><p>A dock that replaces the taskbar, a menu bar, live backgrounds and widgets for your desktop.</p></div>
+      </div>
+      <p class="note">ChromaBoost downloads Millennium and Vencord when you press Install, and Remove takes them out again. They are separate open-source projects. ChromaBoost isn't made by or connected to them, Valve, Discord or Microsoft.</p>
+    </div>
+  </section>
+
+  <section id="safe" aria-labelledby="safe-title">
+    <div class="wrap">
+      <div class="section-head">
         <h2 id="safe-title">It never touches the game.</h2>
         <p>ChromaBoost works on the finished picture, after the game has drawn it – like a color filter on your monitor.</p>
       </div>
-      <div class="trust-grid">
-        <div class="reveal"><h3>No injection</h3><p>Nothing is loaded into the game. ChromaBoost uses Windows' own color tools and your graphics driver.</p></div>
-        <div class="reveal" style="--delay:.08s"><h3>Always one key away</h3><p><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd> puts every color back to normal, even in the middle of a match. A crash can't leave your screen colored.</p></div>
-        <div class="reveal" style="--delay:.16s"><h3>Your data stays home</h3><p>No servers, no tracking. Your sign-in, presets and settings stay on your PC. <a href="privacy.html">Privacy policy</a></p></div>
+      <div class="three">
+        <div><h3>No injection</h3><p>Nothing is loaded into the game. ChromaBoost uses Windows' own color tools and your graphics driver.</p></div>
+        <div><h3>Always one key away</h3><p><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd> puts every color back to normal, even in the middle of a match. A crash can't leave your screen colored.</p></div>
+        <div><h3>Your data stays home</h3><p>No ChromaBoost servers, no tracking. Your sign-in, presets and settings stay on your PC. <a href="privacy.html">Privacy policy</a></p></div>
       </div>
-      <p class="note reveal">Heads-up: a crosshair overlay or Dark Boost can count as an unfair advantage in some games, leagues and tournaments. They're off until you turn them on – check the rules first.</p>
+      <p class="note">Heads-up: a crosshair overlay or Dark Boost can count as an unfair advantage in some games, leagues and tournaments. They're off until you turn them on – check the rules first.</p>
     </div>
   </section>
 
   <section class="download" id="download" aria-labelledby="download-title">
-    <div class="wrap reveal">
+    <div class="wrap">
       <h2 id="download-title">Turn the color up.</h2>
       <p>Free for Windows 10 and 11. Sign in with Google and you're ready in a minute.</p>
       <a class="button" id="downloadButton" href="https://github.com/chromaboost/chromaboost.github.io/releases/latest/download/ChromaBoost-Setup.exe">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
         Download for Windows
       </a>
-      <div class="meta">Version 0.6.0 · 62 MB · Windows 10 and 11 · Works best with games in borderless or windowed mode.</div>
+      <div class="meta">Version 0.8.1 · 70 MB · Windows 10 and 11 · Works best with games in borderless or windowed mode.</div>
       <p class="warn">ChromaBoost is new and not code-signed yet, so Windows may say <b>"Windows protected your PC"</b>.
         Click <b>More info</b> → <b>Run anyway</b>. On PCs with Smart App Control turned on, Windows blocks it completely for now.</p>
     </div>
@@ -178,6 +193,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 </body>
 </html>
