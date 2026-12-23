@@ -96,10 +96,10 @@
     if (animate && !reduceMotion) { stage.classList.add('switching'); setTimeout(go, 280); } else go();
   }
 
-  document.querySelectorAll('.clip').forEach((button) => {
+  document.querySelectorAll('#clips .clip').forEach((button) => {
     button.addEventListener('click', () => {
       if (button.getAttribute('aria-pressed') === 'true') return;
-      document.querySelectorAll('.clip').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      document.querySelectorAll('#clips .clip').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
       loadClip(button.dataset.clip, true);
     });
   });
@@ -234,6 +234,26 @@
 
   addEventListener('resize', draw);
   loadClip('clip2', false);
+
+  // ---------------------------------------------------------------- Skrivbordet: byt foto och menyrad
+  const desk = { scene: 'aurora', bar: 'match' };
+  document.querySelectorAll('#scenes button, #bars button').forEach((button) => {
+    button.addEventListener('click', () => {
+      button.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      Object.assign(desk, button.dataset);
+      const photo = new Image(), bar = new Image();
+      photo.src = `media/bg-${desk.scene}.webp`;
+      bar.src = `media/bar-${desk.scene}-${desk.bar}.webp`;
+      const wanted = bar.src;
+      // Båda byts samtidigt, så att raden aldrig ligger på fel foto.
+      Promise.all([photo.decode(), bar.decode()]).then(() => {
+        if (!wanted.endsWith(`bar-${desk.scene}-${desk.bar}.webp`)) return; // något annat valdes under tiden
+        $('deskPhoto').src = photo.src;
+        $('deskPhoto').alt = `Desktop background: ${document.querySelector('#scenes [aria-pressed="true"]').textContent}`;
+        $('deskBar').src = bar.src;
+      }).catch(() => {});
+    });
+  });
 
   // ---------------------------------------------------------------- Sidan
   const nav = $('nav');

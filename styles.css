@@ -177,6 +177,21 @@ section { padding: 88px 0; }
 .note { margin: 32px 0 0; color: var(--faint); font-size: 15px; max-width: 80ch; }
 @media (max-width: 860px) { .three { grid-template-columns: 1fr; gap: 24px; } }
 
+/* ---------------------------------------------------------------- Skrivbordet: fotot och menyraden är två bilder, så att de kan bytas var för sig */
+.desk { border-radius: var(--radius-lg); border: 1px solid var(--line); overflow: hidden; aspect-ratio: 2.1; }
+.desk-screen { position: relative; }
+.desk img { width: 100%; height: auto; }
+#deskBar { position: absolute; inset: 0 0 auto; }
+.desk-picks { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; }
+.desk .clip, .desk-picks .clip { border-color: var(--bg); }
+.modes { display: flex; gap: 4px; padding: 4px; border-radius: var(--radius); background: var(--card); }
+.modes button { padding: 10px 16px; border: 0; border-radius: 9px; background: none; color: var(--dim); font: 500 15px/1.2 var(--body); cursor: pointer; transition: color .2s, background-color .2s; }
+.modes button:hover { color: var(--text); }
+.modes button[aria-pressed="true"] { background: var(--text); color: var(--ink); }
+@media (max-width: 1000px) { .desk-picks { flex-direction: column; align-items: stretch; } .modes button { flex: 1; } }
+/* På en telefon blir raden för liten att läsa. Då är skärmen bredare än rutan och går att dra i sidled. */
+@media (max-width: 640px) { .desk { overflow: auto hidden; aspect-ratio: 1.1; } .desk-screen { width: 230%; } .modes button { padding: 10px 6px; font-size: 14px; } }
+
 /* ---------------------------------------------------------------- Ladda ned */
 .download { background: var(--panel); text-align: center; }
 .download p { color: var(--dim); margin: 14px auto 26px; max-width: 46ch; }

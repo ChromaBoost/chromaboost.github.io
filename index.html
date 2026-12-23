@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://chromaboost.github.io/media/clip2.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M1,17 L7,1 M7,17 L13,1 M13,17 L19,1' stroke='%23ededed' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="media/unbounded.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 <link rel="preload" as="image" href="media/clip2.jpg">
 </head>
 <body>
@@ -144,7 +144,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="apps-title">Steam, Discord and Windows too.</h2>
-        <p>New in 0.8. Give the rest of your PC the same treatment, from the same app.</p>
+        <p>Give the rest of your PC the same treatment, from the same app.</p>
       </div>
       <img class="shot" src="media/app.webp" width="2400" height="1480" loading="lazy" alt="The ChromaBoost app: a dark window with the saturation slider at 180 % and tabs for Steam, Discord and Windows GUI on the left.">
       <div class="three">
@@ -153,6 +153,40 @@
         <div><h3>Windows</h3><p>A dock that replaces the taskbar, a menu bar, live backgrounds and widgets for your desktop.</p></div>
       </div>
       <p class="note">ChromaBoost downloads Millennium and Vencord when you press Install, and Remove takes them out again. They are separate open-source projects. ChromaBoost isn't made by or connected to them, Valve, Discord or Microsoft.</p>
+    </div>
+  </section>
+
+  <section id="desktop" aria-labelledby="desktop-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="desktop-title">Your desktop, in one mood.</h2>
+        <p>New in 0.9. Pick a background and the top bar takes its colors from the photo. Try it here.</p>
+      </div>
+      <div class="desk" tabindex="0" role="group" aria-label="Preview of the desktop">
+        <div class="desk-screen">
+          <img id="deskPhoto" src="media/bg-aurora.webp" width="1800" height="1012" loading="lazy" alt="Desktop background: Aurora">
+          <img id="deskBar" src="media/bar-aurora-match.webp" width="2400" height="88" loading="lazy" alt="The ChromaBoost top bar with the Start button, desktops, clock, network, sound and power.">
+        </div>
+      </div>
+      <div class="desk-picks">
+        <div class="clips" role="group" aria-label="Choose a background" id="scenes">
+          <button class="clip" data-scene="aurora" aria-pressed="true" style="background-image:url(media/bg-aurora-thumb.webp)"><span>Aurora</span></button>
+          <button class="clip" data-scene="snowflake" aria-pressed="false" style="background-image:url(media/bg-snowflake-thumb.webp)"><span>Snowflake</span></button>
+          <button class="clip" data-scene="waves" aria-pressed="false" style="background-image:url(media/bg-waves-thumb.webp)"><span>Colored smoke</span></button>
+          <button class="clip" data-scene="night" aria-pressed="false" style="background-image:url(media/bg-night-thumb.webp)"><span>Milky Way</span></button>
+          <button class="clip" data-scene="petals" aria-pressed="false" style="background-image:url(media/bg-petals-thumb.webp)"><span>Petals</span></button>
+        </div>
+        <div class="modes" role="group" aria-label="Choose the top bar" id="bars">
+          <button data-bar="match" aria-pressed="true">Match background</button>
+          <button data-bar="clear" aria-pressed="false">See-through</button>
+          <button data-bar="color" aria-pressed="false">Your own color</button>
+        </div>
+      </div>
+      <div class="three">
+        <div><h3>Real photos</h3><p>Five backgrounds made from real photographs. They drift slowly behind your icons, or you can use your own picture.</p></div>
+        <div><h3>A bar that matches</h3><p>Clear, tinted by the photo or any color you like. Text turns light or dark by itself so you can always read it.</p></div>
+        <div><h3>Only what you need</h3><p>Desktops, app name, song, network and sound: turn each one on or off. One button brings the normal Windows taskbar back.</p></div>
+      </div>
     </div>
   </section>
 
@@ -193,6 +227,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=4" defer></script>
+<script src="app.js?v=5" defer></script>
 </body>
 </html>
