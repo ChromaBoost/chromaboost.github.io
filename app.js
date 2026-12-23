@@ -236,6 +236,12 @@
   loadClip('clip2', false);
 
   // ---------------------------------------------------------------- Skrivbordet: byt foto och menyrad
+  // På telefoner syns bara en del av skärmen. Börja i mitten: där är motivet i alla foton, och klockan.
+  const screenBox = document.querySelector('.desk');
+  const center = () => { screenBox.scrollLeft = (screenBox.scrollWidth - screenBox.clientWidth) / 2; };
+  center();
+  matchMedia('(max-width: 640px)').addEventListener('change', center);
+
   const desk = { scene: 'aurora', bar: 'match' };
   document.querySelectorAll('#scenes button, #bars button').forEach((button) => {
     button.addEventListener('click', () => {
